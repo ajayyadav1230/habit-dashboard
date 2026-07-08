@@ -4,9 +4,11 @@ import { useTheme } from "../../context/ThemeContext";
 export default function ThemeBackground() {
   const { EFFECT, G, G2 } = useTheme();
   const canvasRef = useRef(null);
+  
+  const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
 
   useEffect(() => {
-    if (!canvasRef.current) return;
+    if (isMobile || !canvasRef.current) return;
     const canvas = canvasRef.current;
     const ctx = canvas.getContext("2d");
     let animationFrameId;
@@ -275,6 +277,26 @@ export default function ThemeBackground() {
       cancelAnimationFrame(animationFrameId);
     };
   }, [EFFECT]);
+
+  // --- MOBILE FALLBACK LIGHTWEIGHT BACKGROUND ---
+  if (isMobile) {
+    return (
+      <div style={{ position: "fixed", inset: 0, overflow: "hidden", zIndex: -2, pointerEvents: "none", background: "#0a0a0f" }}>
+        <div style={{
+          position: "absolute",
+          top: "-20%",
+          left: "50%",
+          transform: "translateX(-50%)",
+          width: "120vw",
+          height: "60vh",
+          borderRadius: "50%",
+          background: `radial-gradient(circle, rgba(0, 255, 136, 0.05) 0%, rgba(0, 0, 0, 0) 70%)`,
+          filter: "blur(70px)",
+          pointerEvents: "none"
+        }} />
+      </div>
+    );
+  }
 
   // --- FLOATING BLOBS FOR AURORA GLASS ---
   if (EFFECT === "aurora") {
