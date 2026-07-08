@@ -423,6 +423,15 @@ export default function Dashboard() {
           .performance-index-bars {
             flex: 1 1 100%;
           }
+          .performance-index-bars-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+          }
+          @media (min-width: 480px) {
+            .performance-index-bars-grid {
+              grid-template-columns: 1fr 1fr;
+            }
+          }
           @media (min-width: 650px) {
             .dashboard-header-widgets {
               width: auto;
@@ -435,6 +444,17 @@ export default function Dashboard() {
             }
             .performance-index-bars {
               flex: 1;
+            }
+          }
+          @media (max-width: 650px) {
+            .premium-glow-card {
+              padding: 16px !important;
+            }
+            h2, h3 {
+              font-size: 14px !important;
+            }
+            .stat-number {
+              font-size: 36px !important;
             }
           }
         `}} />
@@ -457,7 +477,7 @@ export default function Dashboard() {
               </div>
 
               {/* Progress Index Bars */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+              <div className="performance-index-bars-grid" style={{ gap: 12 }}>
                 <div>
                   <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, marginBottom: 4 }}>
                     <span style={{ color: MUTED }}>Fitness & Body</span>
@@ -714,7 +734,7 @@ export default function Dashboard() {
           <div className="premium-glow-card" style={{ padding: 24 }}>
             <h3 style={{ fontSize: 15, fontWeight: 800, color: TEXT, marginBottom: 12 }}>📈 Weekly performance Trend</h3>
             <div style={{ width: "100%", height: chartH, display: "flex", justifyContent: "center", position: "relative" }}>
-              <svg width={chartW} height={chartH}>
+              <svg viewBox={`0 0 ${chartW} ${chartH}`} width="100%" height={chartH} style={{ maxWidth: chartW }}>
                 {/* Grid line divisions */}
                 <line x1="20" y1="15" x2="300" y2="15" stroke={BORDER} strokeWidth="0.5" strokeDasharray="4,4" />
                 <line x1="20" y1="50" x2="300" y2="50" stroke={BORDER} strokeWidth="0.5" strokeDasharray="4,4" />

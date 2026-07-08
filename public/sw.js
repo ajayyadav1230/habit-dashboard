@@ -1,6 +1,6 @@
 // NOTE: Whenever you deploy a new version to production, increment this version string
 // (e.g. from "habitos-v1" to "habitos-v2") to force users' browsers to clear the cache.
-const CACHE_NAME = "habitos-v4";
+const CACHE_NAME = "habitos-v5";
 const ASSETS_TO_CACHE = [
   "/",
   "/index.html",
