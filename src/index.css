@@ -1136,6 +1136,17 @@ h1, h2, h3, h4, h5, h6, .heading-font {
   box-shadow: 0 25px 55px rgba(0, 0, 0, 0.5) !important;
 }
 
+/* Navbar Menu Toggle button - hidden on desktop, visible on mobile */
+.menu-btn {
+  display: none !important;
+}
+
+@media (max-width: 1040px) {
+  .menu-btn {
+    display: block !important;
+  }
+}
+
 
 
 

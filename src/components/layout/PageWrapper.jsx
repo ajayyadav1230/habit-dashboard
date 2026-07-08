@@ -90,27 +90,6 @@ export default function PageWrapper({ children }) {
             <span>{tab.label}</span>
           </NavLink>
         ))}
-        <button
-          className="mobile-bottom-nav-btn"
-          onClick={() => setSidebarOpen(true)}
-          style={{
-            background: "none",
-            border: "none",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: 4,
-            fontSize: 10,
-            fontWeight: 700,
-            cursor: "pointer",
-            flex: 1,
-            padding: "8px 0",
-            color: MUTED,
-          }}
-        >
-          <span style={{ fontSize: 20 }}>☰</span>
-          <span>More</span>
-        </button>
       </div>
     </div>
   );

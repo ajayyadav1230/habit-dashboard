@@ -110,7 +110,6 @@ export default function Navbar({ sidebarOpen, setSidebarOpen }) {
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
           style={{
-            display: "none",
             background: "none",
             border: "none",
             color: TEXT,
