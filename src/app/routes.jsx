@@ -15,6 +15,7 @@ import Friends from "../features/social/Friends";
 import Subscription from "../features/shop/Subscription";
 import Loader from "../components/common/Loader";
 import GoalPilot from "../features/goalpilot/GoalPilot";
+import PwaInstallPrompt from "../components/PwaInstallPrompt";
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
@@ -39,7 +40,9 @@ export default function AppRoutes() {
   }
 
   return (
-    <Routes>
+    <>
+      <PwaInstallPrompt />
+      <Routes>
       {/* Public Landing & Login page */}
       <Route
         path="/login"
@@ -172,5 +175,6 @@ export default function AppRoutes() {
         element={<Navigate to={user ? "/dashboard" : "/login"} replace />}
       />
     </Routes>
+    </>
   );
 }
