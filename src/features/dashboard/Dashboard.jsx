@@ -374,7 +374,7 @@ export default function Dashboard() {
             </h2>
           )}
         </div>
-        <div style={{ display: "flex", gap: 12 }}>
+        <div className="dashboard-header-widgets" style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
           {/* Level Progress */}
           <LevelBar xp={xp} xpLog={xpLog} />
           {/* Streak Freeze info */}
@@ -397,20 +397,60 @@ export default function Dashboard() {
               grid-template-columns: 1fr !important;
             }
           }
+          .dashboard-header-widgets {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            width: 100%;
+          }
+          .dashboard-header-widgets > * {
+            flex: 1 1 240px !important;
+            min-width: 240px;
+          }
+          .performance-index-wrapper {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            align-items: center;
+            width: 100%;
+          }
+          .performance-index-circle {
+            flex: 1 1 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+          }
+          .performance-index-bars {
+            flex: 1 1 100%;
+          }
+          @media (min-width: 650px) {
+            .dashboard-header-widgets {
+              width: auto;
+            }
+            .dashboard-header-widgets > * {
+              flex: 0 1 auto !important;
+            }
+            .performance-index-circle {
+              flex: 0 0 auto;
+            }
+            .performance-index-bars {
+              flex: 1;
+            }
+          }
         `}} />
 
         {/* ── LEFT COLUMN: SCORES, RADAR, HEATMAP, CORRELATIONS ── */}
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           
           {/* 1. LIFE PERFORMANCE CENTRAL SCORE CARD */}
-          <div className="premium-glow-card" style={{ padding: 24, display: "flex", gap: 24, flexWrap: "wrap", alignItems: "center" }}>
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", background: "rgba(0,0,0,0.2)", padding: "16px 24px", borderRadius: 20, border: `1px solid ${BORDER}` }}>
+          <div className="premium-glow-card performance-index-wrapper" style={{ padding: 24 }}>
+            <div className="performance-index-circle" style={{ background: "rgba(0,0,0,0.2)", padding: "16px 24px", borderRadius: 20, border: `1px solid ${BORDER}` }}>
               <div style={{ fontSize: 10, color: MUTED, textTransform: "uppercase", fontWeight: 800 }}>Performance Index</div>
               <strong style={{ fontSize: 48, fontWeight: 900, color: G }} className="stat-number">{overallBalance}</strong>
               <span style={{ fontSize: 11, color: "#00E38C", fontWeight: 700 }}>▲ +4 this week</span>
             </div>
 
-            <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 12 }}>
+            <div className="performance-index-bars" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <strong style={{ fontSize: 16, color: TEXT }}>Central Life score</strong>
                 <span style={{ fontSize: 11, color: MUTED }}>Top 12% Consistency · AI Confidence 94%</span>
