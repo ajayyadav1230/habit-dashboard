@@ -26,9 +26,8 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }) {
   return (
     <>
       <div
-        className="spatial-pill-nav sidebar"
+        className={`spatial-pill-nav sidebar ${sidebarOpen ? "open" : ""}`}
         style={{
-          transform: sidebarOpen ? "translateX(0)" : undefined,
           transition: "transform 0.3s ease-in-out",
         }}
       >
@@ -54,13 +53,13 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }) {
         {/* Middle: Icon navigation list */}
         <div
           style={{
-            flex: 1,
             display: "flex",
             flexDirection: "column",
-            justifyContent: "center",
             gap: 12,
             width: "100%",
             alignItems: "center",
+            margin: "auto 0",
+            padding: "20px 0",
           }}
         >
           {TABS.map((tab) => (

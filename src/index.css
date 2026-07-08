@@ -962,6 +962,13 @@ button:disabled {
   gap: 16px;
   z-index: 200;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow-y: auto;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+
+.spatial-pill-nav::-webkit-scrollbar {
+  display: none; /* Chrome/Safari */
 }
 
 .spatial-shell[data-theme="light"] .spatial-pill-nav {
@@ -1058,7 +1065,18 @@ button:disabled {
     margin: 24px 24px 24px 24px !important;
   }
   .spatial-pill-nav {
-    display: none !important;
+    display: flex !important;
+    position: fixed;
+    left: 24px;
+    top: 50%;
+    transform: translate(-150vw, -50%) !important;
+    z-index: 9999;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6) !important;
+    border: 1px solid rgba(0, 255, 136, 0.25) !important;
+  }
+  .spatial-pill-nav.open {
+    transform: translate(0, -50%) !important;
   }
 }
 
