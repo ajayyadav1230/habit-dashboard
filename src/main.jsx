@@ -37,6 +37,19 @@ if ("serviceWorker" in navigator) {
           if ("Notification" in window && Notification.permission === "default") {
             Notification.requestPermission();
           }
+
+          // Auto-reload the page when a new service worker version is activated
+          reg.addEventListener("updatefound", () => {
+            const newWorker = reg.installing;
+            if (newWorker) {
+              newWorker.addEventListener("statechange", () => {
+                if (newWorker.state === "activated") {
+                  console.log("New version activated, reloading...");
+                  window.location.reload();
+                }
+              });
+            }
+          });
         })
         .catch(err => console.error("Service Worker registration failed:", err));
     }
