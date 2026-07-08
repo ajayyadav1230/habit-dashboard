@@ -85,9 +85,10 @@ export default function LandingPage({ onGetStarted }) {
           Track habits, organize daily tasks, write reflections, run deep focus Pomodoro timers, and sync real GPS jogs — all inside one unified SaaS command center.
         </p>
 
-        <div style={{ display: "flex", gap: 14, marginTop: 12 }}>
+        <div className="landing-hero-actions" style={{ gap: 14, marginTop: 12 }}>
           <button
             onClick={onGetStarted}
+            className="landing-btn"
             style={{
               padding: "16px 36px", borderRadius: 12, border: "none",
               background: "#00ff88", color: "#000", fontWeight: 900, cursor: "pointer", fontSize: 15,
@@ -98,10 +99,11 @@ export default function LandingPage({ onGetStarted }) {
           </button>
           <a
             href="#features"
+            className="landing-btn outline"
             style={{
               padding: "16px 36px", borderRadius: 12, border: "1px solid rgba(255,255,255,0.15)",
               background: "rgba(255,255,255,0.03)", color: "#e8e8f0", fontWeight: 700, cursor: "pointer",
-              fontSize: 15, textDecoration: "none", display: "inline-block"
+              fontSize: 15, textDecoration: "none", display: "inline-block", textAlign: "center"
             }}
           >
             Learn More

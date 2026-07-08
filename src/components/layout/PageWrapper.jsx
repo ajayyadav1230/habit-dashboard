@@ -4,6 +4,7 @@ import { useTheme } from "../../context/ThemeContext";
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
 import ThemeBackground from "./ThemeBackground";
+import useDeviceType from "../../hooks/useDeviceType";
 
 const MOBILE_TABS = [
   { id: "dashboard", icon: "🏠", label: "Dashboard", path: "/dashboard" },
@@ -16,6 +17,7 @@ const MOBILE_TABS = [
 export default function PageWrapper({ children }) {
   const { theme, G, BORDER, TEXT, MUTED } = useTheme();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { isMobile } = useDeviceType();
 
   return (
     <div
@@ -63,34 +65,36 @@ export default function PageWrapper({ children }) {
       </div>
 
       {/* Mobile Bottom Navigation Bar */}
-      <div className="mobile-bottom-nav">
-        {MOBILE_TABS.map((tab) => (
-          <NavLink
-            key={tab.id}
-            to={tab.path}
-            className={({ isActive }) =>
-              `mobile-bottom-nav-btn ${isActive ? "active" : ""}`
-            }
-            style={({ isActive }) => ({
-              color: isActive ? G : MUTED,
-              textDecoration: "none",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              gap: 4,
-              fontSize: 10,
-              fontWeight: 700,
-              cursor: "pointer",
-              flex: 1,
-              padding: "8px 0",
-              transition: "all 0.15s",
-            })}
-          >
-            <span style={{ fontSize: 20 }}>{tab.icon}</span>
-            <span>{tab.label}</span>
-          </NavLink>
-        ))}
-      </div>
+      {isMobile && (
+        <div className="mobile-bottom-nav">
+          {MOBILE_TABS.map((tab) => (
+            <NavLink
+              key={tab.id}
+              to={tab.path}
+              className={({ isActive }) =>
+                `mobile-bottom-nav-btn ${isActive ? "active" : ""}`
+              }
+              style={({ isActive }) => ({
+                color: isActive ? G : MUTED,
+                textDecoration: "none",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: 4,
+                fontSize: 10,
+                fontWeight: 700,
+                cursor: "pointer",
+                flex: 1,
+                padding: "8px 0",
+                transition: "all 0.15s",
+              })}
+            >
+              <span style={{ fontSize: 20 }}>{tab.icon}</span>
+              <span>{tab.label}</span>
+            </NavLink>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

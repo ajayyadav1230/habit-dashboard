@@ -1147,6 +1147,72 @@ h1, h2, h3, h4, h5, h6, .heading-font {
   }
 }
 
+/* Responsive Layout Grid Overrides */
+.friends-layout-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+}
+
+.circles-row-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+@media (max-width: 850px) {
+  .friends-layout-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .circles-row-grid {
+    display: flex !important;
+    overflow-x: auto !important;
+    scroll-snap-type: x mandatory !important;
+    gap: 12px !important;
+    padding-bottom: 12px !important;
+    scrollbar-width: none !important; /* Firefox */
+    -ms-overflow-style: none !important; /* IE/Edge */
+  }
+  .circles-row-grid::-webkit-scrollbar {
+    display: none !important; /* Chrome/Safari */
+  }
+  .circles-row-grid > * {
+    flex: 0 0 82% !important;
+    min-width: 82% !important;
+    scroll-snap-align: center !important;
+  }
+}
+
+/* Landing Page CTA Button Responsiveness */
+.landing-hero-actions {
+  display: flex;
+}
+.landing-btn {
+  flex: 0 1 auto;
+}
+
+@media (max-width: 600px) {
+  .landing-hero-actions {
+    flex-direction: column !important;
+    width: 100% !important;
+  }
+  .landing-btn {
+    width: 100% !important;
+    text-align: center !important;
+  }
+}
+
+/* Touch targets optimization for mobile interactive components */
+@media (max-width: 768px) {
+  button, 
+  .mobile-bottom-nav-btn,
+  .spatial-circle-btn,
+  .btn {
+    min-height: 44px; /* Ensure premium touch area */
+  }
+}
+
 
 
 

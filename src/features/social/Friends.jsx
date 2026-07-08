@@ -133,7 +133,7 @@ export default function Friends() {
   };
 
   return (
-    <div className="fade-in" style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 24, paddingBottom: 60 }}>
+    <div className="fade-in friends-layout-grid" style={{ gap: 24, paddingBottom: 60 }}>
       {/* Left Column: Leaderboard & Accountability Groups */}
       <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
         
@@ -177,7 +177,7 @@ export default function Friends() {
         {/* Accountability Circles */}
         <Card>
           <h2 style={{ fontSize: 18, fontWeight: 800, color: TEXT, marginBottom: 14 }}>👥 Public Accountability Circles</h2>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+          <div className="circles-row-grid" style={{ gap: 16 }}>
             {groups.map(g => (
               <div key={g.id} style={{ border: `1px solid ${BORDER}`, padding: 16, borderRadius: 14, background: SURFACE2, display: "flex", flexDirection: "column", gap: 8 }}>
                 <h4 style={{ fontSize: 14, fontWeight: 800, color: TEXT }}>{g.name}</h4>
