@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { useTheme } from "../../context/ThemeContext";
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
@@ -15,9 +15,16 @@ const MOBILE_TABS = [
 ];
 
 export default function PageWrapper({ children }) {
-  const { theme, G, BORDER, TEXT, MUTED } = useTheme();
+  const { theme, G, G2, BORDER, TEXT, MUTED, SURFACE2 } = useTheme();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { isMobile } = useDeviceType();
+  const [fabOpen, setFabOpen] = useState(false);
+  const navigate = useNavigate();
+
+  const handleQuickAction = (path) => {
+    setFabOpen(false);
+    navigate(path);
+  };
 
   return (
     <div
@@ -94,6 +101,127 @@ export default function PageWrapper({ children }) {
             </NavLink>
           ))}
         </div>
+      )}
+
+      {/* Global Floating Action Button (FAB) for Mobile */}
+      {isMobile && (
+        <>
+          <button
+            onClick={() => setFabOpen(!fabOpen)}
+            className="fab-btn"
+            style={{
+              position: "fixed",
+              right: 20,
+              bottom: 96,
+              width: 56,
+              height: 56,
+              borderRadius: "50%",
+              background: `linear-gradient(135deg, ${G}, ${G2})`,
+              border: "none",
+              boxShadow: "0 8px 24px rgba(0, 255, 136, 0.4)",
+              color: "#000",
+              fontSize: 24,
+              fontWeight: "bold",
+              cursor: "pointer",
+              zIndex: 9999,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              transition: "transform 0.2s ease"
+            }}
+          >
+            <span style={{ transform: fabOpen ? "rotate(45deg)" : "rotate(0deg)", transition: "transform 0.2s ease", display: "inline-block" }}>+</span>
+          </button>
+
+          {/* Quick Actions Bottom Sheet Backdrop */}
+          {fabOpen && (
+            <div
+              className="fab-backdrop"
+              onClick={() => setFabOpen(false)}
+              style={{
+                position: "fixed",
+                inset: 0,
+                background: "rgba(0, 0, 0, 0.6)",
+                backdropFilter: "blur(4px)",
+                zIndex: 9997,
+                animation: "fadeIn 0.2s ease"
+              }}
+            />
+          )}
+
+          {/* Quick Actions Bottom Sheet Container */}
+          <div
+            className={`fab-bottom-sheet ${fabOpen ? "open" : ""}`}
+            style={{
+              position: "fixed",
+              left: 0,
+              right: 0,
+              bottom: 0,
+              background: "#111118",
+              borderTop: `1px solid ${BORDER}44`,
+              borderTopLeftRadius: 24,
+              borderTopRightRadius: 24,
+              padding: "24px 20px 40px",
+              zIndex: 9998,
+              boxShadow: "0 -10px 40px rgba(0,0,0,0.5)",
+              transform: fabOpen ? "translateY(0)" : "translateY(100%)",
+              transition: "transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)"
+            }}
+          >
+            <div style={{ width: 40, height: 4, background: "rgba(255,255,255,0.15)", borderRadius: 2, margin: "0 auto 20px" }} />
+            <h4 style={{ fontSize: 13, fontWeight: 800, color: MUTED, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 16 }}>Quick Actions</h4>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+              <button
+                onClick={() => handleQuickAction("/habits?action=new")}
+                className="fab-action-item"
+                style={{
+                  background: SURFACE2, border: `1px solid ${BORDER}33`, borderRadius: 16,
+                  padding: "16px", display: "flex", flexDirection: "column", alignItems: "center", gap: 8,
+                  cursor: "pointer", color: TEXT, fontWeight: 700, fontSize: 13
+                }}
+              >
+                <span style={{ fontSize: 24 }}>🔥</span>
+                <span>New Habit</span>
+              </button>
+              <button
+                onClick={() => handleQuickAction("/planner?action=new")}
+                className="fab-action-item"
+                style={{
+                  background: SURFACE2, border: `1px solid ${BORDER}33`, borderRadius: 16,
+                  padding: "16px", display: "flex", flexDirection: "column", alignItems: "center", gap: 8,
+                  cursor: "pointer", color: TEXT, fontWeight: 700, fontSize: 13
+                }}
+              >
+                <span style={{ fontSize: 24 }}>📅</span>
+                <span>New Task</span>
+              </button>
+              <button
+                onClick={() => handleQuickAction("/fitness?action=log")}
+                className="fab-action-item"
+                style={{
+                  background: SURFACE2, border: `1px solid ${BORDER}33`, borderRadius: 16,
+                  padding: "16px", display: "flex", flexDirection: "column", alignItems: "center", gap: 8,
+                  cursor: "pointer", color: TEXT, fontWeight: 700, fontSize: 13
+                }}
+              >
+                <span style={{ fontSize: 24 }}>🏃‍♂️</span>
+                <span>Log Workout</span>
+              </button>
+              <button
+                onClick={() => handleQuickAction("/ai-coach")}
+                className="fab-action-item"
+                style={{
+                  background: SURFACE2, border: `1px solid ${BORDER}33`, borderRadius: 16,
+                  padding: "16px", display: "flex", flexDirection: "column", alignItems: "center", gap: 8,
+                  cursor: "pointer", color: TEXT, fontWeight: 700, fontSize: 13
+                }}
+              >
+                <span style={{ fontSize: 24 }}>🤖</span>
+                <span>Ask AI</span>
+              </button>
+            </div>
+          </div>
+        </>
       )}
     </div>
   );

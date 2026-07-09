@@ -10,6 +10,7 @@ import { taskService } from "../../services/taskService";
 import { goalService } from "../../services/goalService";
 import Card from "../../components/common/Card";
 import Button from "../../components/common/Button";
+import useDeviceType from "../../hooks/useDeviceType";
 
 export default function GoalPilot() {
   const { SURFACE, SURFACE2, BORDER, TEXT, MUTED, G, G2 } = useTheme();
@@ -18,6 +19,10 @@ export default function GoalPilot() {
   const userId = user?.id || "guest";
 
   // --- States ---
+  const { isMobile } = useDeviceType();
+  const [activeMobileTab, setActiveMobileTab] = useState("roadmap");
+  const [showAllResources, setShowAllResources] = useState(false);
+  
   const [viewState, setViewState] = useState("onboarding"); // onboarding | profiling | generating | roadmap
   const [goalInput, setGoalInput] = useState("");
   const [profile, setProfile] = useState({
@@ -485,14 +490,39 @@ export default function GoalPilot() {
             }
           `}} />
 
+          {/* Mobile Sub-Navigation Tabs */}
+          {isMobile && (
+            <div style={{ display: "flex", gap: 6, background: SURFACE2, padding: 6, borderRadius: 16, border: `1px solid ${BORDER}33`, gridColumn: "1 / -1", overflowX: "auto" }}>
+              {["roadmap", "tasks", "quiz", "coach"].map((tab) => (
+                <button
+                  key={tab}
+                  onClick={() => {
+                    setActiveMobileTab(tab);
+                    setShowAllResources(false);
+                  }}
+                  style={{
+                    flex: 1, padding: "8px 12px", borderRadius: 12, border: "none",
+                    background: activeMobileTab === tab ? `linear-gradient(135deg, ${G}, ${G2})` : "transparent",
+                    color: activeMobileTab === tab ? "#000" : MUTED,
+                    fontWeight: 800, fontSize: 11, cursor: "pointer", textTransform: "capitalize",
+                    transition: "all 0.2s"
+                  }}
+                >
+                  {tab}
+                </button>
+              ))}
+            </div>
+          )}
+
           {/* LEFT PANEL: GOAL STATS & TIMELINE GRAPH */}
-          <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-            {/* Project Card */}
-            <Card style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-              <div>
-                <span style={{ fontSize: 10, fontWeight: 700, color: G, textTransform: "uppercase", letterSpacing: "0.06em" }}>Active Target</span>
-                <h3 style={{ fontSize: 16, fontWeight: 800, color: TEXT, marginTop: 4 }}>{activeRoadmap.goal}</h3>
-              </div>
+          {(!isMobile || activeMobileTab === "roadmap") && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+              {/* Project Card */}
+              <Card style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                <div>
+                  <span style={{ fontSize: 10, fontWeight: 700, color: G, textTransform: "uppercase", letterSpacing: "0.06em" }}>Active Target</span>
+                  <h3 style={{ fontSize: 16, fontWeight: 800, color: TEXT, marginTop: 4 }}>{activeRoadmap.goal}</h3>
+                </div>
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                 <div style={{ background: SURFACE2, padding: 12, borderRadius: 12, border: `1px solid ${BORDER}33` }}>
@@ -580,12 +610,19 @@ export default function GoalPilot() {
               </div>
             </Card>
           </div>
+          )}
 
           {/* RIGHT PANEL: SELECTED MONTHLY ACTIONS */}
-          <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+          {(!isMobile || activeMobileTab === "tasks" || activeMobileTab === "quiz" || activeMobileTab === "coach") && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
             {activeRoadmap.milestones.find(m => m.month === selectedMonth) && (() => {
               const m = activeRoadmap.milestones.find(m => m.month === selectedMonth);
               const isImported = importedMonths.includes(m.month);
+              const showTasks = !isMobile || activeMobileTab === "tasks";
+              const showQuiz = !isMobile || activeMobileTab === "quiz";
+
+              if (!showTasks && !showQuiz) return null;
+
               return (
                 <Card style={{ display: "flex", flexDirection: "column", gap: 20 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", borderBottom: `1px solid ${BORDER}44`, paddingBottom: 14 }}>
@@ -594,149 +631,183 @@ export default function GoalPilot() {
                       <h3 style={{ fontSize: 18, fontWeight: 800, color: TEXT, marginTop: 4 }}>{m.title}</h3>
                       <p style={{ color: MUTED, fontSize: 12, marginTop: 4, lineHeight: 1.5 }}>{m.description}</p>
                     </div>
-                    <Button
-                      onClick={() => handleImportToPlanner(m.month)}
-                      disabled={isImported}
-                      style={{
-                        padding: "6px 12px",
-                        fontSize: 11,
-                        flexShrink: 0,
-                        background: isImported ? "#10b98122" : undefined,
-                        border: isImported ? "1px solid #10b981" : undefined,
-                        color: isImported ? "#10b981" : undefined
-                      }}
-                    >
-                      {isImported ? "✓ Imported" : "📅 Import to Planner"}
-                    </Button>
+                    {showTasks && (
+                      <Button
+                        onClick={() => handleImportToPlanner(m.month)}
+                        disabled={isImported}
+                        style={{
+                          padding: "6px 12px",
+                          fontSize: 11,
+                          flexShrink: 0,
+                          background: isImported ? "#10b98122" : undefined,
+                          border: isImported ? "1px solid #10b981" : undefined,
+                          color: isImported ? "#10b981" : undefined
+                        }}
+                      >
+                        {isImported ? "✓ Imported" : "📅 Import to Planner"}
+                      </Button>
+                    )}
                   </div>
 
                   {/* Tasks List */}
-                  <div>
-                    <h4 style={{ fontSize: 11, fontWeight: 700, color: MUTED, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 12 }}>Daily Action Items</h4>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                      {m.tasks.map((t, idx) => {
-                        const isChecked = completedTaskIds.includes(t.task_name);
-                        const isExpanded = expandedTaskName === t.task_name;
-                        return (
-                          <div
-                            key={idx}
-                            style={{
-                              display: "flex",
-                              flexDirection: "column",
-                              gap: 8,
-                              background: SURFACE2,
-                              border: `1px solid ${BORDER}44`,
-                              borderRadius: 12,
-                              padding: 12
-                            }}
-                          >
+                  {showTasks && (
+                    <div>
+                      <h4 style={{ fontSize: 11, fontWeight: 700, color: MUTED, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 12 }}>Daily Action Items</h4>
+                      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                        {m.tasks.map((t, idx) => {
+                          const isChecked = completedTaskIds.includes(t.task_name);
+                          const isExpanded = expandedTaskName === t.task_name;
+                          return (
                             <div
-                              onClick={() => handleToggleTask(t.task_name)}
+                              key={idx}
                               style={{
                                 display: "flex",
-                                alignItems: "center",
-                                gap: 12,
-                                cursor: "pointer"
+                                flexDirection: "column",
+                                gap: 8,
+                                background: SURFACE2,
+                                border: `1px solid ${BORDER}44`,
+                                borderRadius: 12,
+                                padding: 12
                               }}
                             >
-                              <div style={{
-                                width: 18,
-                                height: 18,
-                                borderRadius: 4,
-                                border: isChecked ? `1px solid ${G}` : `1px solid ${BORDER}`,
-                                background: isChecked ? G : "transparent",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                color: "#000",
-                                fontSize: 10,
-                                fontWeight: 900
-                              }}>
-                                {isChecked && "✓"}
-                              </div>
-                              <div style={{ flex: 1 }}>
-                                <span style={{ fontSize: 13, color: isChecked ? MUTED : TEXT, textDecoration: isChecked ? "line-through" : "none" }}>
-                                  {t.task_name}
-                                </span>
-                              </div>
-                              {t.theory_content && (
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setExpandedTaskName(isExpanded ? null : t.task_name);
-                                  }}
-                                  style={{
-                                    background: `${G}1a`,
-                                    border: `1px solid ${G}44`,
-                                    borderRadius: 6,
-                                    color: G,
-                                    cursor: "pointer",
-                                    fontSize: 10,
-                                    fontWeight: 800,
-                                    padding: "4px 8px",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: 4
-                                  }}
-                                >
-                                  {isExpanded ? "Collapse ▲" : "Theory 📖 ▼"}
-                                </button>
-                              )}
-                              <span style={{ fontSize: 11, color: MUTED }}>⏱️ {t.estimated_hours}h</span>
-                            </div>
-                            
-                            {/* Inline Theory Explainer */}
-                            {isExpanded && t.theory_content && (
                               <div
-                                className="fade-in"
+                                onClick={() => handleToggleTask(t.task_name)}
                                 style={{
-                                  marginTop: 4,
-                                  padding: 12,
-                                  background: SURFACE2,
-                                  borderLeft: `3px solid ${G}`,
-                                  borderRadius: 8,
-                                  fontSize: 12,
-                                  color: TEXT,
-                                  lineHeight: 1.6
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: 12,
+                                  cursor: "pointer"
                                 }}
                               >
-                                <strong style={{ display: "block", color: G, fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>✦ AI Study Guide</strong>
-                                <div style={{ whiteSpace: "pre-line" }}>{t.theory_content}</div>
+                                <div style={{
+                                  width: 18,
+                                  height: 18,
+                                  borderRadius: 4,
+                                  border: isChecked ? `1px solid ${G}` : `1px solid ${BORDER}`,
+                                  background: isChecked ? G : "transparent",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  color: "#000",
+                                  fontSize: 10,
+                                  fontWeight: 900
+                                }}>
+                                  {isChecked && "✓"}
+                                </div>
+                                <div style={{ flex: 1 }}>
+                                  <span style={{ fontSize: 13, color: isChecked ? MUTED : TEXT, textDecoration: isChecked ? "line-through" : "none" }}>
+                                    {t.task_name}
+                                  </span>
+                                </div>
+                                {t.theory_content && (
+                                  <button
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setExpandedTaskName(isExpanded ? null : t.task_name);
+                                    }}
+                                    style={{
+                                      background: `${G}1a`,
+                                      border: `1px solid ${G}44`,
+                                      borderRadius: 6,
+                                      color: G,
+                                      cursor: "pointer",
+                                      fontSize: 10,
+                                      fontWeight: 800,
+                                      padding: "4px 8px",
+                                      display: "flex",
+                                      alignItems: "center",
+                                      gap: 4
+                                    }}
+                                  >
+                                    {isExpanded ? "Collapse ▲" : "Theory 📖 ▼"}
+                                  </button>
+                                )}
+                                <span style={{ fontSize: 11, color: MUTED }}>⏱️ {t.estimated_hours}h</span>
                               </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Resource Chips */}
-                  {m.tasks.some(t => t.resources?.length > 0) && (
-                    <div>
-                      <h4 style={{ fontSize: 11, fontWeight: 700, color: MUTED, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 10 }}>Recommended Resources</h4>
-                      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                        {m.tasks.flatMap(t => t.resources || []).filter((v, i, self) => self.indexOf(v) === i).map((res, rIdx) => (
-                          <span
-                            key={rIdx}
-                            style={{
-                              padding: "6px 12px",
-                              background: `${G}0d`,
-                              border: `1px solid ${G}33`,
-                              color: G,
-                              borderRadius: 20,
-                              fontSize: 11,
-                              fontWeight: 700
-                            }}
-                          >
-                            📖 {res}
-                          </span>
-                        ))}
+                              
+                              {/* Inline Theory Explainer */}
+                              {isExpanded && t.theory_content && (
+                                <div
+                                  className="fade-in"
+                                  style={{
+                                    marginTop: 4,
+                                    padding: 12,
+                                    background: SURFACE2,
+                                    borderLeft: `3px solid ${G}`,
+                                    borderRadius: 8,
+                                    fontSize: 12,
+                                    color: TEXT,
+                                    lineHeight: 1.6
+                                  }}
+                                >
+                                  <strong style={{ display: "block", color: G, fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>✦ AI Study Guide</strong>
+                                  <div style={{ whiteSpace: "pre-line" }}>{t.theory_content}</div>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
 
+                  {/* Recommended Resources */}
+                  {showTasks && m.tasks.some(t => t.resources?.length > 0) && (
+                    <div>
+                      <h4 style={{ fontSize: 11, fontWeight: 700, color: MUTED, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 10 }}>📚 Recommended Resources</h4>
+                      {isMobile ? (
+                        (() => {
+                          const allResources = m.tasks.flatMap(t => t.resources || []).filter((v, i, self) => self.indexOf(v) === i);
+                          const displayedResources = showAllResources ? allResources : allResources.slice(0, 3);
+                          return (
+                            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                              {displayedResources.map((res, rIdx) => (
+                                <div key={rIdx} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: SURFACE2, padding: 12, borderRadius: 12, border: `1px solid ${BORDER}33` }}>
+                                  <span style={{ fontSize: 12, fontWeight: 700, color: TEXT }}>{res}</span>
+                                  <button
+                                    onClick={() => triggerToast(`📖 Opening study resource: ${res}`)}
+                                    style={{ background: `${G}15`, border: `1px solid ${G}44`, borderRadius: 8, color: G, fontSize: 10, fontWeight: 800, padding: "6px 12px", cursor: "pointer" }}
+                                  >
+                                    ▶ Read
+                                  </button>
+                                </div>
+                              ))}
+                              {!showAllResources && allResources.length > 3 && (
+                                <button
+                                  onClick={() => setShowAllResources(true)}
+                                  style={{ background: "none", border: "none", color: G, fontSize: 11, fontWeight: 700, cursor: "pointer", alignSelf: "center", marginTop: 4 }}
+                                >
+                                  View All ({allResources.length})
+                                </button>
+                              )}
+                            </div>
+                          );
+                        })()
+                      ) : (
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                          {m.tasks.flatMap(t => t.resources || []).filter((v, i, self) => self.indexOf(v) === i).map((res, rIdx) => (
+                            <span
+                              key={rIdx}
+                              style={{
+                                padding: "6px 12px",
+                                background: `${G}0d`,
+                                border: `1px solid ${G}33`,
+                                color: G,
+                                borderRadius: 20,
+                                fontSize: 11,
+                                fontWeight: 700
+                              }}
+                            >
+                              📖 {res}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
                   {/* Mini-Project Suggestion */}
-                  {m.project_suggestion && (
+                  {showQuiz && m.project_suggestion && (
                     <div style={{ background: `${G2}0a`, border: `1px solid ${G2}33`, borderRadius: 16, padding: 16 }}>
                       <span style={{ fontSize: 10, fontWeight: 700, color: G2, textTransform: "uppercase" }}>Month Challenge Project</span>
                       <strong style={{ display: "block", fontSize: 13, color: TEXT, marginTop: 4 }}>{m.project_suggestion.title}</strong>
@@ -745,7 +816,7 @@ export default function GoalPilot() {
                   )}
 
                   {/* Quiz Assessment Button */}
-                  {m.assessment && (
+                  {showQuiz && m.assessment && (
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: `${G}0a`, border: `1px solid ${G}33`, borderRadius: 16, padding: 16 }}>
                       <div>
                         <span style={{ fontSize: 10, fontWeight: 700, color: G, textTransform: "uppercase" }}>Knowledge Check</span>
@@ -775,36 +846,39 @@ export default function GoalPilot() {
             })()}
 
             {/* AI RESCHEDULER PANEL */}
-            <Card style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-              <div>
-                <h3 style={{ fontSize: 14, fontWeight: 800, color: TEXT }}>🧠 Adaptive Copilot Chat</h3>
-                <p style={{ color: MUTED, fontSize: 12, marginTop: 2 }}>Tell the coach to re-plan (e.g. "I only have 30 minutes today" or "I missed a week, reschedule").</p>
-              </div>
+            {(!isMobile || activeMobileTab === "coach") && (
+              <Card style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                <div>
+                  <h3 style={{ fontSize: 14, fontWeight: 800, color: TEXT }}>🧠 Adaptive Copilot Chat</h3>
+                  <p style={{ color: MUTED, fontSize: 12, marginTop: 2 }}>Tell the coach to re-plan (e.g. "I only have 30 minutes today" or "I missed a week, reschedule").</p>
+                </div>
 
-              <div style={{ display: "flex", gap: 10 }}>
-                <input
-                  type="text"
-                  placeholder="e.g. Reduce daily time commitment to 30 mins..."
-                  value={rescheduleInput}
-                  onChange={e => setRescheduleInput(e.target.value)}
-                  onKeyDown={e => e.key === "Enter" && handleReschedule()}
-                  style={{
-                    flex: 1,
-                    padding: "10px 14px",
-                    borderRadius: 10,
-                    border: `1px solid ${BORDER}`,
-                    background: SURFACE2,
-                    color: TEXT,
-                    fontSize: 13,
-                    outline: "none"
-                  }}
-                />
-                <Button onClick={handleReschedule} disabled={rescheduling} style={{ flexShrink: 0, padding: "0 16px" }}>
-                  {rescheduling ? "Adapting..." : "Re-Plan"}
-                </Button>
-              </div>
-            </Card>
+                <div style={{ display: "flex", gap: 10 }}>
+                  <input
+                    type="text"
+                    placeholder="e.g. Reduce daily time commitment to 30 mins..."
+                    value={rescheduleInput}
+                    onChange={e => setRescheduleInput(e.target.value)}
+                    onKeyDown={e => e.key === "Enter" && handleReschedule()}
+                    style={{
+                      flex: 1,
+                      padding: "10px 14px",
+                      borderRadius: 10,
+                      border: `1px solid ${BORDER}`,
+                      background: SURFACE2,
+                      color: TEXT,
+                      fontSize: 13,
+                      outline: "none"
+                    }}
+                  />
+                  <Button onClick={handleReschedule} disabled={rescheduling} style={{ flexShrink: 0, padding: "0 16px" }}>
+                    {rescheduling ? "Adapting..." : "Re-Plan"}
+                  </Button>
+                </div>
+              </Card>
+            )}
           </div>
+          )}
         </div>
       )}
 

@@ -1213,6 +1213,39 @@ h1, h2, h3, h4, h5, h6, .heading-font {
   }
 }
 
+/* Animations for Mobile Bottom Sheets and Overlays */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.6;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* FAB button and Action items active states */
+.fab-btn:active {
+  transform: scale(0.92) !important;
+}
+
+.fab-action-item {
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.fab-action-item:active {
+  transform: scale(0.95) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
 
 
 

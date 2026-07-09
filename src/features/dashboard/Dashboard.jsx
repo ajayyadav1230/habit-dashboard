@@ -6,6 +6,8 @@ import { useUser } from "../../context/UserContext";
 import useHabits from "../../hooks/useHabits";
 import { computeStats } from "../../lib/habitUtils";
 import { t } from "../../lib/i18n";
+import { useNavigate } from "react-router-dom";
+import useDeviceType from "../../hooks/useDeviceType";
 
 import LevelBar from "./LevelBar";
 import StreakFreezeCard from "../../components/StreakFreezeCard";
@@ -21,6 +23,7 @@ export default function Dashboard() {
     onboarded,
     completeOnboarding,
     triggerToast,
+    profileName,
     languageCode
   } = useUser();
 
@@ -33,7 +36,15 @@ export default function Dashboard() {
     deleteChallenge
   } = useHabits();
 
+  const { isMobile } = useDeviceType();
+  const navigate = useNavigate();
+  const handleQuickAction = (path) => navigate(path);
+
   const todayStr = new Date().toISOString().split("T")[0];
+  const isCompletedToday = (habitId) => {
+    return tracking.some(t => String(t.habit_id) === String(habitId) && t.date === todayStr && t.completed);
+  };
+
   const stats = computeStats(habits, tracking);
 
   // --- Local states ---
@@ -383,14 +394,143 @@ export default function Dashboard() {
       </div>
 
       {/* ── BENTO GRID LAYOUT ── */}
-      <div 
-        style={{
-          display: "grid",
-          gridTemplateColumns: "1.4fr 1fr",
-          gap: 20
-        }}
-        className="analytics-grid"
-      >
+      {isMobile ? (
+        <div style={{ display: "flex", flexDirection: "column", gap: 20, paddingBottom: 80 }}>
+          {/* Welcome Section */}
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div>
+              <span style={{ fontSize: 13, color: MUTED }}>👋 Welcome back,</span>
+              <h1 style={{ fontSize: 26, fontWeight: 900, color: TEXT, marginTop: 4 }}>{profileName || "User"}</h1>
+            </div>
+            <div style={{ display: "flex", gap: 8 }}>
+              <span style={{ fontSize: 12, fontWeight: 700, color: MUTED, background: "rgba(255,255,255,0.03)", padding: "6px 12px", borderRadius: 8, border: `1px solid ${BORDER}44` }}>✨ {xp} XP</span>
+            </div>
+          </div>
+
+          {/* 1. Today's Recovery Score Card */}
+          <div className="premium-glow-card" style={{ padding: 20, display: "flex", alignItems: "center", gap: 20 }}>
+            <div style={{
+              width: 80, height: 80, borderRadius: "50%",
+              background: `radial-gradient(circle, rgba(0,255,136,0.15) 0%, rgba(0,0,0,0.2) 70%)`,
+              border: `2px solid ${G}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center"
+            }}>
+              <strong style={{ fontSize: 24, fontWeight: 900, color: G }} className="stat-number">{overallBalance}%</strong>
+            </div>
+            <div>
+              <span style={{ fontSize: 10, color: MUTED, fontWeight: 800, textTransform: "uppercase" }}>Recovery Score</span>
+              <h3 style={{ fontSize: 18, fontWeight: 800, color: TEXT, marginTop: 2 }}>Excellent Readiness</h3>
+              <p style={{ fontSize: 12, color: MUTED, marginTop: 2 }}>Consistency is high. Great day for training!</p>
+            </div>
+          </div>
+
+          {/* 2. Today's Workout Card */}
+          <div className="premium-glow-card" style={{ padding: 20, display: "flex", flexDirection: "column", gap: 16 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div>
+                <span style={{ fontSize: 10, color: MUTED, fontWeight: 800, textTransform: "uppercase" }}>Today's Training</span>
+                <h3 style={{ fontSize: 16, fontWeight: 800, color: TEXT, marginTop: 2 }}>⚡ Chest & Shoulders</h3>
+              </div>
+              <span style={{ fontSize: 24 }}>💪</span>
+            </div>
+            <button
+              onClick={() => handleQuickAction("/fitness")}
+              style={{
+                width: "100%", padding: "14px 20px", borderRadius: 12, border: "none",
+                background: `linear-gradient(135deg, ${G}, ${G2})`, color: "#000", fontWeight: 900,
+                cursor: "pointer", fontSize: 13, boxShadow: "0 4px 15px rgba(0, 255, 136, 0.25)",
+                textAlign: "center"
+              }}
+            >
+              START WORKOUT
+            </button>
+          </div>
+
+          {/* 3. Today's Habits Card */}
+          <div className="premium-glow-card" style={{ padding: 20, display: "flex", flexDirection: "column", gap: 16 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div>
+                <span style={{ fontSize: 10, color: MUTED, fontWeight: 800, textTransform: "uppercase" }}>Today's Habits</span>
+                <h3 style={{ fontSize: 16, fontWeight: 800, color: TEXT, marginTop: 2 }}>
+                  {habits.filter(h => !isCompletedToday(h.habit_id)).length} Habits Remaining
+                </h3>
+              </div>
+              <button
+                onClick={() => handleQuickAction("/habits")}
+                style={{ background: "none", border: "none", color: G, fontSize: 12, fontWeight: 700, cursor: "pointer" }}
+              >
+                View All →
+              </button>
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              {habits.slice(0, 3).map((h) => {
+                const checked = isCompletedToday(h.habit_id);
+                return (
+                  <div
+                    key={h.habit_id}
+                    onClick={() => toggleTracking(h.habit_id, todayStr)}
+                    style={{
+                      display: "flex", alignItems: "center", gap: 12,
+                      background: SURFACE2, padding: 12, borderRadius: 12,
+                      border: `1px solid ${BORDER}33`, cursor: "pointer"
+                    }}
+                  >
+                    <div style={{
+                      width: 20, height: 20, borderRadius: 6,
+                      border: checked ? `1px solid ${G}` : `1px solid ${BORDER}`,
+                      background: checked ? G : "transparent",
+                      display: "flex", alignItems: "center", justifyContent: "center",
+                      color: "#000", fontSize: 11, fontWeight: 900
+                    }}>
+                      {checked && "✓"}
+                    </div>
+                    <span style={{
+                      fontSize: 13, color: checked ? MUTED : TEXT,
+                      textDecoration: checked ? "line-through" : "none", flex: 1
+                    }}>
+                      {h.name}
+                    </span>
+                    <span style={{ fontSize: 11, color: MUTED }}>🔥 {h.streak || 0}d</span>
+                  </div>
+                );
+              })}
+              {habits.length === 0 && (
+                <div style={{ color: MUTED, fontSize: 12, textAlign: "center", padding: "10px 0" }}>
+                  No habits set for today. Tap the "+" button to add one!
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* 4. Weekly Trend (Small Preview) */}
+          <div className="premium-glow-card" style={{ padding: 20, display: "flex", flexDirection: "column", gap: 14 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <h3 style={{ fontSize: 14, fontWeight: 800, color: TEXT }}>📈 Weekly Trend</h3>
+              <span style={{ fontSize: 11, color: MUTED }}>See Details →</span>
+            </div>
+            <div style={{ display: "flex", justifyContent: "center", opacity: 0.8 }} onClick={() => handleQuickAction("/fitness")}>
+              <svg viewBox={`0 0 ${chartW} ${chartH}`} width="100%" height={chartH} style={{ maxWidth: chartW }}>
+                <defs>
+                  <linearGradient id="areaGradMobile" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={G} stopOpacity="0.25"/>
+                    <stop offset="100%" stopColor={G} stopOpacity="0"/>
+                  </linearGradient>
+                </defs>
+                <path d={trendAreaPath} fill="url(#areaGradMobile)" />
+                <path d={trendLinePath} fill="none" stroke={G} strokeWidth="3" strokeLinecap="round" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div 
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1.4fr 1fr",
+            gap: 20
+          }}
+          className="analytics-grid"
+        >
         <style dangerouslySetInnerHTML={{ __html: `
           @media (max-width: 850px) {
             .analytics-grid {
@@ -890,13 +1030,10 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* Challenges Panel */}
           <ChallengesPanel challenges={challenges} onStartChallenge={startChallenge} onDeleteChallenge={deleteChallenge} />
-
         </div>
-
       </div>
-
+      )}
     </div>
   );
 }
