@@ -9,7 +9,8 @@ import useHabits from "../../hooks/useHabits";
 import { taskService } from "../../services/taskService";
 import FocusMode from "./FocusMode";
 import ShieldHub from "./ShieldHub";
-import KnowledgeVault from "../../components/KnowledgeVault";
+import KnowledgeVault from "../../components/KnowledgeVault";
+import useDeviceType from "../../hooks/useDeviceType";
 
 export default function DailyPlanner() {
   const { SURFACE, SURFACE2, BORDER, TEXT, MUTED, G, G2 } = useTheme();
@@ -88,7 +89,13 @@ export default function DailyPlanner() {
   const [completedPriorities, setCompletedPriorities] = useState([false, false, false]);
   const [showTomorrowModal, setShowTomorrowModal] = useState(false);
   const [draggedItem, setDraggedItem] = useState(null); // { type, id }
-  const [selectedSlotHour, setSelectedSlotHour] = useState(null); // for mobile click-to-place
+  const [selectedSlotHour, setSelectedSlotHour] = useState(null); // for mobile click-to-place
+
+  // Mobile layout / interactive states
+  const { isMobile } = useDeviceType();
+  const [mobilePlannerTab, setMobilePlannerTab] = useState("timeline");
+  const [schedulingItem, setSchedulingItem] = useState(null);
+  const [schedulingHour, setSchedulingHour] = useState(null);
 
   // --- Constants ---
   const HOURS = Array.from({ length: 19 }, (_, i) => {
