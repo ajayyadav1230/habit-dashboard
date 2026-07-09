@@ -910,7 +910,7 @@ export default function DailyPlanner() {
                         </div>
                         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                           <button
-                            onClick={() => toggleTracking(h.habit_id, dateStr)}
+                            onClick={() => { triggerHaptic([30, 45, 30]); toggleTracking(h.habit_id, dateStr); }}
                             style={{
                               padding: "4px 10px", borderRadius: 6, border: "none", cursor: "pointer",
                               background: done ? h.color : `${h.color}33`, color: done ? "#000" : h.color,

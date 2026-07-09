@@ -1246,6 +1246,24 @@ h1, h2, h3, h4, h5, h6, .heading-font {
   background: rgba(255, 255, 255, 0.06) !important;
 }
 
+/* PWA / Native Mobile App Features CSS */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.spinner-icon {
+  animation: spin 0.8s linear infinite;
+}
+
+.bottom-sheet-drag-handle {
+  width: 42px;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+  margin: -8px auto 16px;
+}
+
 
 
 

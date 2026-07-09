@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useTheme } from "../../context/ThemeContext";
 import Sidebar from "./Sidebar";
@@ -21,7 +21,51 @@ export default function PageWrapper({ children }) {
   const [fabOpen, setFabOpen] = useState(false);
   const navigate = useNavigate();
 
+  // Mobile Native Gestures Refs
+  const touchStartX = useRef(0);
+  const touchStartY = useRef(0);
+
+  const triggerHaptic = (pattern) => {
+    if (typeof window !== "undefined" && window.navigator && window.navigator.vibrate) {
+      try {
+        window.navigator.vibrate(pattern);
+      } catch (e) {}
+    }
+  };
+
+  const handleTouchStart = (e) => {
+    touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
+  };
+
+  const handleTouchEnd = (e) => {
+    if (!isMobile) return;
+    const endX = e.changedTouches[0].clientX;
+    const endY = e.changedTouches[0].clientY;
+    const diffX = endX - touchStartX.current;
+    const diffY = endY - touchStartY.current;
+
+    // Swipe threshold to transition tabs: 120px width, minimal vertical deviation
+    if (Math.abs(diffX) > 120 && Math.abs(diffY) < 60) {
+      const currentTabIdx = MOBILE_TABS.findIndex((tab) => tab.path === window.location.pathname);
+      if (currentTabIdx === -1) return;
+
+      if (diffX > 0) {
+        // Swipe Right -> previous tab
+        const prevTabIdx = currentTabIdx > 0 ? currentTabIdx - 1 : MOBILE_TABS.length - 1;
+        navigate(MOBILE_TABS[prevTabIdx].path);
+        triggerHaptic([20]);
+      } else {
+        // Swipe Left -> next tab
+        const nextTabIdx = currentTabIdx < MOBILE_TABS.length - 1 ? currentTabIdx + 1 : 0;
+        navigate(MOBILE_TABS[nextTabIdx].path);
+        triggerHaptic([20]);
+      }
+    }
+  };
+
   const handleQuickAction = (path) => {
+    triggerHaptic([15]);
     setFabOpen(false);
     navigate(path);
   };
@@ -30,6 +74,8 @@ export default function PageWrapper({ children }) {
     <div
       className={`app-shell spatial-shell ${theme === "dark" ? "dark" : ""}`}
       data-theme={theme}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
       style={{
         fontFamily: "'DM Sans', Inter, system-ui, sans-serif",
         minHeight: "100vh",
@@ -107,7 +153,7 @@ export default function PageWrapper({ children }) {
       {isMobile && (
         <>
           <button
-            onClick={() => setFabOpen(!fabOpen)}
+            onClick={() => { setFabOpen(!fabOpen); triggerHaptic([15]); }}
             className="fab-btn"
             style={{
               position: "fixed",
@@ -168,7 +214,7 @@ export default function PageWrapper({ children }) {
               transition: "transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)"
             }}
           >
-            <div style={{ width: 40, height: 4, background: "rgba(255,255,255,0.15)", borderRadius: 2, margin: "0 auto 20px" }} />
+            <div className="bottom-sheet-drag-handle" />
             <h4 style={{ fontSize: 13, fontWeight: 800, color: MUTED, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 16 }}>Quick Actions</h4>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
               <button

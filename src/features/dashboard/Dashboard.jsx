@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 /* eslint-disable react-hooks/exhaustive-deps */
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useTheme } from "../../context/ThemeContext";
 import { useUser } from "../../context/UserContext";
 import useHabits from "../../hooks/useHabits";
@@ -39,6 +39,22 @@ export default function Dashboard() {
   const { isMobile } = useDeviceType();
   const navigate = useNavigate();
   const handleQuickAction = (path) => navigate(path);
+
+  const [refreshing, setRefreshing] = useState(false);
+  const touchStartPullY = useRef(0);
+
+  const triggerHaptic = (pattern) => {
+    if (typeof window !== "undefined" && window.navigator && window.navigator.vibrate) {
+      try {
+        window.navigator.vibrate(pattern);
+      } catch (e) {}
+    }
+  };
+
+  const handleToggleHabit = (habitId, date) => {
+    triggerHaptic([30, 45, 30]);
+    toggleTracking(habitId, date);
+  };
 
   const todayStr = new Date().toISOString().split("T")[0];
   const isCompletedToday = (habitId) => {
@@ -395,7 +411,29 @@ export default function Dashboard() {
 
       {/* ── BENTO GRID LAYOUT ── */}
       {isMobile ? (
-        <div style={{ display: "flex", flexDirection: "column", gap: 20, paddingBottom: 80 }}>
+        <div
+          onTouchStart={(e) => { touchStartPullY.current = e.touches[0].clientY; }}
+          onTouchMove={(e) => {
+            const diff = e.touches[0].clientY - touchStartPullY.current;
+            if (diff > 120 && !refreshing && window.scrollY === 0) {
+              setRefreshing(true);
+              triggerHaptic([30]);
+              setTimeout(() => {
+                setRefreshing(false);
+                triggerToast("🔄 Syncing wearable biometric data...");
+              }, 1200);
+            }
+          }}
+          style={{ display: "flex", flexDirection: "column", gap: 20, paddingBottom: 80 }}
+        >
+          {/* Pull to refresh spinner indicator */}
+          {refreshing && (
+            <div style={{ display: "flex", justifyContent: "center", alignItems: "center", padding: "8px 0", gap: 8, animation: "fadeIn 0.2s ease", background: `${SURFACE2}66`, borderRadius: 12, border: `1px solid ${BORDER}33` }}>
+              <span className="spinner-icon" style={{ fontSize: 16 }}>🔄</span>
+              <span style={{ fontSize: 11, color: MUTED, fontWeight: 700 }}>Syncing Biometrics...</span>
+            </div>
+          )}
+
           {/* Welcome Section */}
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div>
@@ -468,7 +506,7 @@ export default function Dashboard() {
                 return (
                   <div
                     key={h.habit_id}
-                    onClick={() => toggleTracking(h.habit_id, todayStr)}
+                    onClick={() => handleToggleHabit(h.habit_id, todayStr)}
                     style={{
                       display: "flex", alignItems: "center", gap: 12,
                       background: SURFACE2, padding: 12, borderRadius: 12,
@@ -924,7 +962,7 @@ export default function Dashboard() {
                   return (
                     <div
                       key={h.habit_id}
-                      onClick={() => toggleTracking(h.habit_id, todayStr)}
+                      onClick={() => handleToggleHabit(h.habit_id, todayStr)}
                       style={{
                         display: "flex",
                         alignItems: "center",
